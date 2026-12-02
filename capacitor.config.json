@@ -1,0 +1,8 @@
+{
+  "appId": "com.astrocraft.jogo",
+  "appName": "Astrocraft",
+  "webDir": "docs",
+  "android": {
+    "backgroundColor": "#0b0e1a"
+  }
+}
