@@ -24,6 +24,9 @@ jobs:
 
       - name: Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # a lista padrão pede o pacote antigo 'tools', que não existe mais e faz o passo falhar
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
