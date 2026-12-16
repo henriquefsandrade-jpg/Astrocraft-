@@ -1,7 +1,7 @@
 // Service worker do Astrocraft: guarda o jogo para abrir offline e busca a versão nova em segundo plano.
 // Ao publicar uma atualização, troque o número da versão abaixo.
-const CACHE = 'astrocraft-v2';
-const FILES = ['./', './index.html', './lib/three.min.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const CACHE = 'astrocraft-v3';
+const FILES = ['./', './index.html', './three.min.js', './fontes/pixelify-sans-latin-400-normal.woff2', './fontes/pixelify-sans-latin-600-normal.woff2', './fontes/pixelify-sans-latin-700-normal.woff2', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

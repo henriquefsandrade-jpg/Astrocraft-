@@ -1,10 +1,9 @@
-# Gera o APK do Astrocraft sozinho a cada envio para a branch main (ou pelo botão "Run workflow" na aba Actions).
-# O APK fica para baixar no fim da execução, em "Artifacts".
 name: Gerar APK
 
 on:
   push:
-    branches: [main]
+    branches: [ main, master ]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -14,58 +13,48 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Baixar o código
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - uses: actions/setup-java@v4
+      - name: Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '17'
 
-      - name: Instalar o Capacitor
-        run: npm install
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # a lista padrão pede o pacote antigo 'tools', que não existe mais e faz o passo falhar
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
-      - name: Criar o projeto Android
-        run: npx cap add android
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
-      - name: Ícone e tela de abertura
-        run: >
-          npx @capacitor/assets generate --android
-          --iconBackgroundColor "#0b0e1a" --iconBackgroundColorDark "#0b0e1a"
-          --splashBackgroundColor "#0b0e1a" --splashBackgroundColorDark "#0b0e1a"
-
-      - name: Tela cheia e modo paisagem
-        run: |
-          sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
-          sed -i 's#</style>#<item name="android:windowFullscreen">true</item></style>#g' android/app/src/main/res/values/styles.xml
-
-      - name: Copiar o jogo para o app
-        run: npx cap sync android
-
-      - name: Compilar o APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+      - name: Montar o APK
+        run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: Renomear
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Astrocraft.apk
+        run: |
+          mkdir -p saida
+          cp app/build/outputs/apk/release/app-release.apk "saida/Astrocraft-v${GITHUB_RUN_NUMBER}.apk"
+          # cópia com nome fixo: https://github.com/henriquefsandrade-jpg/Astrocraft-/releases/latest/download/Astrocraft.apk
+          cp app/build/outputs/apk/release/app-release.apk saida/Astrocraft.apk
 
-      - uses: actions/upload-artifact@v4
+      - name: Guardar o APK (aba Actions)
+        uses: actions/upload-artifact@v4
         with:
           name: Astrocraft-APK
-          path: Astrocraft.apk
+          path: saida/*.apk
 
-      # Publica o APK na página Releases, com link fixo para a versão mais nova:
-      # https://github.com/henriquefsandrade-jpg/Astrocraft-/releases/latest/download/Astrocraft.apk
-      - name: Publicar em Releases
+      - name: Publicar na aba Releases (para baixar direto no celular)
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: Astrocraft (versão ${{ github.run_number }})
-          body: "Baixe o Astrocraft.apk abaixo e instale no celular."
-          files: Astrocraft.apk
+          name: Astrocraft v${{ github.run_number }}
+          body: APK gerado automaticamente. Baixe o arquivo .apk abaixo e instale no celular.
+          files: saida/*.apk
           make_latest: true
