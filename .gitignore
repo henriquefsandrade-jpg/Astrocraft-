@@ -1,2 +1,7 @@
-node_modules/
-android/
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+saida/

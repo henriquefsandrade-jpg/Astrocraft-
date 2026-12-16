@@ -1,50 +1,34 @@
-# Astrocraft
+# Astrocraft — APK para Android
 
-Jogo de blocos no navegador: construa, sobreviva, viaje às nuvens e ao Planeta C418 e enfrente a Morte no Castelo do Fim.
+Este repositório transforma o Astrocraft (o jogo em HTML) num aplicativo Android.
+O GitHub monta o APK sozinho toda vez que você envia uma mudança.
 
-## O que tem aqui
+## Como gerar o APK
 
-| Pasta / arquivo | Para que serve |
-|---|---|
-| `docs/` | O jogo em si (site). É esta pasta que o GitHub Pages publica e que vai dentro do APK. |
-| `docs/index.html` | O jogo completo, com o motor 3D e a fonte embutidos (abre sem internet). |
-| `docs/manifest.webmanifest`, `docs/sw.js`, `docs/icons/` | Deixam o site instalável como app e funcionando offline. |
-| `assets/` | Ícone e tela de abertura usados para gerar o APK. |
-| `capacitor.config.json`, `package.json` | Configuração do app Android (Capacitor). |
-| `.github/workflows/apk.yml` | Automação que faz o GitHub gerar o APK sozinho. |
-
-## 1. Subir para o GitHub
-
-1. Crie uma conta em github.com (se ainda não tiver).
-2. Clique em **New repository**, dê o nome `astrocraft`, deixe **Public** e crie.
-3. Na página do repositório, clique em **uploading an existing file**.
-4. Arraste **todo o conteúdo** desta pasta (inclusive as pastas `docs`, `assets` e `.github`) e clique em **Commit changes**.
-   - A pasta `.github` começa com ponto e pode ficar escondida no seu computador. Se ela não subir, crie no GitHub o arquivo `.github/workflows/apk.yml` (botão **Add file → Create new file**) e cole o conteúdo do arquivo.
-
-## 2. Colocar o site no ar (GitHub Pages)
-
-1. No repositório, vá em **Settings → Pages**.
-2. Em **Branch**, escolha `main` e a pasta `/docs`, e clique em **Save**.
-3. Em 1 ou 2 minutos o jogo fica no ar em `https://SEU-USUARIO.github.io/astrocraft/`.
-
-No celular, abrindo esse link no Chrome, aparece a opção **Adicionar à tela inicial / Instalar app**.
-
-## 3. Baixar o APK
-
-1. Vá na aba **Actions** do repositório.
-2. A automação **Gerar APK** roda sozinha a cada envio (ou clique nela e em **Run workflow**).
-3. Espere ficar verde (uns 5 minutos), clique na execução e baixe **Astrocraft-APK** em **Artifacts**.
-4. Dentro do .zip baixado está o `Astrocraft.apk`. Passe para o celular e instale (o Android pede para permitir "instalar apps desconhecidos").
-
-O app abre em tela cheia e na horizontal, e funciona sem internet.
+1. Envie **todos** os arquivos desta pasta para um repositório no GitHub, mantendo as pastas
+   (principalmente a pasta escondida `.github/workflows`).
+2. Abra a aba **Actions** do repositório. O processo **Gerar APK** começa sozinho
+   (ou toque em *Gerar APK* → *Run workflow*). Leva uns 3 a 5 minutos.
+3. Quando terminar (bolinha verde), abra a aba **Releases** (ou *Code* → *Releases*) e baixe o
+   arquivo `Astrocraft-vN.apk` direto no celular. Link fixo da versão mais nova:
+   https://github.com/henriquefsandrade-jpg/Astrocraft-/releases/latest/download/Astrocraft.apk
+4. Instale. O Android vai pedir para permitir "instalar apps desta fonte" — permita para o navegador/arquivos.
 
 ## Atualizar o jogo
 
-Envie o `docs/index.html` novo por cima do antigo. O site atualiza sozinho e um APK novo é gerado.
-Para os jogadores do site receberem a versão nova mais rápido, troque `astrocraft-v1` por `astrocraft-v2` (e assim por diante) no arquivo `docs/sw.js`.
+Troque o arquivo `app/src/main/assets/index.html` pela versão nova do jogo e envie.
+Atenção: na versão nova, a linha do three.js precisa continuar apontando para o arquivo local:
+`<script src="three.min.js">` (e não para o endereço da internet), e a fonte também é local (pasta `fontes`).
 
-## Observações
+Cada APK novo sai com um número de versão maior e com a mesma assinatura, então dá para
+instalar por cima do antigo **sem perder os mundos salvos**.
 
-- O APK gerado é de teste (assinado com chave de depuração): serve para instalar e distribuir direto. Para publicar na Google Play é preciso gerar uma versão assinada com uma chave sua.
-- Os mundos salvos ficam no aparelho (no navegador ou no app) e não passam de um para o outro sozinhos; use exportar/importar mundo no jogo.
-- O modo de 2 jogadores funciona só no link do artefato do Claude por enquanto.
+## O que tem aqui
+
+- `app/src/main/assets/` — o jogo (`index.html`), o three.js r128 e a fonte Pixelify Sans, tudo local: funciona sem internet.
+- `app/src/main/java/.../MainActivity.java` — a tela do app: WebView em tela cheia, deitada, tela sempre acesa,
+  e o botão voltar do celular funciona como a tecla Esc do jogo.
+- `app/astrocraft.keystore` — a chave que assina o APK (senha `astrocraft`). Serve para uso pessoal.
+  Se um dia for publicar na Play Store, crie uma chave nova e guarde fora do repositório.
+- `docs/` — a mesma versão do jogo para jogar no navegador (GitHub Pages). Ao atualizar, troque também `docs/index.html` e suba o número em `docs/sw.js`.
+- `.github/workflows/apk.yml` — as instruções que o GitHub segue para montar o APK.

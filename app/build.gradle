@@ -1,0 +1,53 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.astrocraft.jogo'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.astrocraft.jogo'
+        minSdk 24
+        targetSdk 34
+        // o GitHub preenche o número da versão sozinho a cada build (assim o celular aceita atualizar por cima)
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "0.1-beta." + (System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+    }
+
+    signingConfigs {
+        release {
+            // chave fixa do jogo: todo APK novo sai assinado com a mesma chave, então dá para instalar por cima sem perder os mundos salvos
+            storeFile file('astrocraft.keystore')
+            storePassword 'astrocraft'
+            keyAlias 'astrocraft'
+            keyPassword 'astrocraft'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    // o jogo é um HTML grande: não comprimir deixa o carregamento mais rápido
+    androidResources {
+        noCompress 'html', 'js'
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
